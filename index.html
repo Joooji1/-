@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="言记">
+<meta name="description" content="用自然语言记账的极简应用">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='110' fill='%230a0a0c'/><rect x='60' y='60' width='392' height='392' rx='80' fill='none' stroke='%23c9a84c' stroke-width='12' opacity='0.5'/><path d='M170 160L256 140L342 160V340C342 355 330 370 315 370H197C182 370 170 355 170 340Z' fill='none' stroke='%23c9a84c' stroke-width='14' stroke-linejoin='round'/><line x1='210' y1='240' x2='302' y2='240' stroke='%23c9a84c' stroke-width='12' stroke-linecap='round'/><line x1='210' y1='290' x2='280' y2='290' stroke='%23c9a84c' stroke-width='12' stroke-linecap='round' opacity='0.5'/><circle cx='325' cy='140' r='50' fill='%23c9a84c'/><path d='M308 140L320 152L345 127' stroke='%230a0a0c' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<title>言记 — 语言记账</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&family=DM+Mono:wght@300;400;500&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --surface: #131318;
+    --surface-2: #1a1a22;
+    --surface-3: #22222e;
+    --accent: #c9a84c;
+    --accent-light: #ddc06a;
+    --accent-dim: rgba(201,168,76,0.12);
+    --accent-glow: rgba(201,168,76,0.25);
+    --text-primary: #eee8d9;
+    --text-secondary: #9a9488;
+    --text-muted: #5a5650;
+    --border: rgba(255,255,255,0.06);
+    --danger: #c45c5c;
+    --success: #5cc47a;
+    --cat-food: #e8a44c;
+    --cat-transport: #4ca4e8;
+    --cat-shopping: #c45ce8;
+    --cat-entertainment: #e85c8c;
+    --cat-living: #5ce8a4;
+    --cat-health: #5cc4c4;
+    --cat-education: #8c5ce8;
+    --cat-other: #888888;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    font-family: 'Noto Sans SC', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: none;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 15% 10%, rgba(201,168,76,0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 85% 90%, rgba(201,168,76,0.03) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app-container {
+    position: relative;
+    z-index: 1;
+    max-width: 520px;
+    margin: 0 auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 0 20px 140px;
+  }
+
+  /* ===== Splash / Install Banner ===== */
+  .install-banner {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(120px);
+    background: linear-gradient(135deg, var(--surface-2), var(--surface-3));
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    z-index: 90;
+    max-width: 440px;
+    width: calc(100% - 40px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    opacity: 0;
+    transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .install-banner.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .install-banner-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--accent-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 20px;
+  }
+
+  .install-banner-text {
+    flex: 1;
+  }
+
+  .install-banner-text strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+
+  .install-banner-text small {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .install-btn {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'Noto Sans SC', sans-serif;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+
+  .install-btn:hover { background: var(--accent-light); }
+
+  .install-close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  /* ===== Offline indicator ===== */
+  .offline-bar {
+    position: fixed;
+    top: var(--safe-top);
+    left: 0;
+    right: 0;
+    background: var(--surface-3);
+    text-align: center;
+    padding: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+    z-index: 200;
+    transform: translateY(-100%);
+    transition: transform 0.3s ease;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1px;
+  }
+
+  .offline-bar.show {
+    transform: translateY(0);
+  }
+
+  /* ===== Header ===== */
+  .header {
+    padding: calc(36px + var(--safe-top)) 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    animation: fadeDown 0.6s ease forwards;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-mark {
+    width: 46px;
+    height: 46px;
+    position: relative;
+  }
+
+  .logo-mark svg { width: 100%; height: 100%; }
+
+  .brand-text h1 {
+    font-family: 'Noto Serif SC', serif;
+    font-weight: 700;
+    font-size: 23px;
+    letter-spacing: 5px;
+    color: var(--text-primary);
+  }
+
+  .brand-text span {
+    font-family: 'DM Mono', monospace;
+    font-size: 9.5px;
+    color: var(--text-muted);
+    letter-spacing: 3.5px;
+    text-transform: uppercase;
+  }
+
+  .header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .header-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    text-align: right;
+    line-height: 1.5;
+  }
+
+  .online-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 8px rgba(92,196,122,0.4);
+    animation: blink 3s ease infinite;
+  }
+
+  @keyframes blink {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ===== Overview Card ===== */
+  .overview-card {
+    background: linear-gradient(145deg, var(--surface-2) 0%, var(--surface) 100%);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.6s ease 0.1s forwards;
+    opacity: 0;
+  }
+
+  .overview-card::before {
+    content: '';
+    position: absolute;
+    top: -60%;
+    right: -30%;
+    width: 240px;
+    height: 240px;
+    background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+    opacity: 0.25;
+    pointer-events: none;
+  }
+
+  .overview-card::after {
+    content: '';
+    position: absolute;
+    bottom: -40%;
+    left: -20%;
+    width: 180px;
+    height: 180px;
+    background: radial-gradient(circle, rgba(201,168,76,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .overview-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    letter-spacing: 1.5px;
+  }
+
+  .overview-amount {
+    font-family: 'DM Mono', monospace;
+    font-size: 44px;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1;
+    margin-bottom: 4px;
+    position: relative;
+  }
+
+  .overview-amount .currency {
+    font-size: 24px;
+    color: var(--accent);
+    margin-right: 4px;
+    font-weight: 400;
+  }
+
+  .overview-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+
+  .category-overview {
+    display: flex;
+    gap: 3px;
+    height: 4px;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 22px;
+  }
+
+  .category-bar {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    min-width: 0;
+  }
+
+  .overview-stats {
+    display: flex;
+    gap: 0;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+  }
+
+  .stat-item {
+    flex: 1;
+    text-align: center;
+  }
+
+  .stat-item + .stat-item {
+    border-left: 1px solid var(--border);
+  }
+
+  .stat-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+
+  .stat-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  /* ===== Input Section ===== */
+  .input-section {
+    margin-bottom: 28px;
+    animation: fadeUp 0.6s ease 0.2s forwards;
+    opacity: 0;
+  }
+
+  .input-wrapper {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .input-wrapper:focus-within {
+    border-color: rgba(201,168,76,0.3);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.08), 0 4px 20px rgba(0,0,0,0.2);
+  }
+
+  .input-wrapper input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-size: 15px;
+    font-family: 'Noto Sans SC', sans-serif;
+    padding: 14px 16px;
+    font-weight: 300;
+    min-width: 0;
+  }
+
+  .input-wrapper input::placeholder {
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  .submit-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 11px;
+    background: var(--accent);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .submit-btn:hover { background: var(--accent-light); transform: scale(1.04); }
+  .submit-btn:active { transform: scale(0.94); }
+
+  .submit-btn svg {
+    width: 20px;
+    height: 20px;
+    color: var(--bg);
+  }
+
+  .input-hints {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .input-hints::-webkit-scrollbar { display: none; }
+
+  .hint-chip {
+    font-size: 12px;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .hint-chip:active {
+    color: var(--accent);
+    border-color: rgba(201,168,76,0.3);
+    background: var(--accent-dim);
+    transform: scale(0.96);
+  }
+
+  /* ===== Parse Preview ===== */
+  .parse-preview {
+    background: var(--surface);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+    margin-top: 12px;
+    display: none;
+    animation: scaleIn 0.25s ease forwards;
+  }
+
+  .parse-preview.show { display: block; }
+
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .parse-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+  }
+
+  .parse-tag {
+    font-size: 11px;
+    color: var(--text-muted);
+    min-width: 36px;
+    letter-spacing: 0.5px;
+  }
+
+  .parse-value { color: var(--text-primary); font-weight: 500; }
+
+  .parse-amount {
+    font-family: 'DM Mono', monospace;
+    color: var(--accent);
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  .parse-category {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+  }
+
+  .parse-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .parse-btn {
+    flex: 1;
+    padding: 11px;
+    border-radius: var(--radius-sm);
+    border: none;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-weight: 500;
+  }
+
+  .parse-btn.confirm { background: var(--accent); color: var(--bg); }
+  .parse-btn.confirm:active { background: var(--accent-light); transform: scale(0.97); }
+  .parse-btn.cancel { background: var(--surface-3); color: var(--text-secondary); }
+  .parse-btn.cancel:active { background: var(--surface-2); }
+
+  /* ===== Section Title ===== */
+  .section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    animation: fadeUp 0.6s ease 0.3s forwards;
+    opacity: 0;
+  }
+
+  .section-title h2 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 2px;
+  }
+
+  .section-title .view-all {
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.2s;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .section-title .view-all:active { color: var(--danger); }
+
+  /* ===== Category Grid ===== */
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 30px;
+    animation: fadeUp 0.6s ease 0.35s forwards;
+    opacity: 0;
+  }
+
+  .category-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 8px;
+    text-align: center;
+    transition: all 0.2s ease;
+  }
+
+  .category-card:active { transform: scale(0.96); }
+
+  .category-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 8px;
+    font-size: 17px;
+  }
+
+  .category-name {
+    font-size: 10px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+    letter-spacing: 0.3px;
+  }
+
+  .category-amount {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  /* ===== Records ===== */
+  .records-list {
+    animation: fadeUp 0.6s ease 0.4s forwards;
+    opacity: 0;
+  }
+
+  .date-group { margin-bottom: 22px; }
+
+  .date-header {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .date-header::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .record-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 6px;
+    transition: all 0.15s ease;
+    position: relative;
+    overflow: hidden;
+    animation: slideIn 0.35s ease forwards;
+    opacity: 0;
+  }
+
+  .record-item:active {
+    transform: scale(0.985);
+    background: var(--surface-2);
+  }
+
+  .record-cat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .record-info { flex: 1; min-width: 0; }
+
+  .record-item-name {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-primary);
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .record-meta {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .record-amount {
+    font-family: 'DM Mono', monospace;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-primary);
+    flex-shrink: 0;
+  }
+
+  .record-amount .minus {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-right: 1px;
+  }
+
+  .record-delete {
+    position: absolute;
+    right: -44px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: rgba(196,92,92,0.15);
+    border: none;
+    color: var(--danger);
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    opacity: 0;
+  }
+
+  @media (hover: hover) {
+    .record-item:hover .record-delete {
+      right: 12px;
+      opacity: 1;
+    }
+  }
+
+  /* ===== Empty State ===== */
+  .empty-state {
+    text-align: center;
+    padding: 56px 20px;
+    animation: fadeUp 0.6s ease 0.4s forwards;
+    opacity: 0;
+  }
+
+  .empty-icon { font-size: 44px; margin-bottom: 16px; opacity: 0.3; }
+  .empty-text { color: var(--text-muted); font-size: 14px; line-height: 1.8; }
+
+  /* ===== Toast ===== */
+  .toast {
+    position: fixed;
+    bottom: calc(90px + var(--safe-bottom));
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 24px;
+    font-size: 13px;
+    color: var(--text-primary);
+    z-index: 100;
+    opacity: 0;
+    transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ===== Bottom Nav ===== */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 520px;
+    background: rgba(10,10,12,0.88);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 6px 16px calc(6px + var(--safe-bottom));
+    z-index: 50;
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 10px 0 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+    background: none;
+    position: relative;
+  }
+
+  .nav-item svg {
+    width: 22px;
+    height: 22px;
+    color: var(--text-muted);
+    transition: color 0.2s ease;
+  }
+
+  .nav-item span {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-family: 'Noto Sans SC', sans-serif;
+    transition: color 0.2s ease;
+  }
+
+  .nav-item.active svg { color: var(--accent); }
+  .nav-item.active span { color: var(--accent); }
+
+  .nav-item.active::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 22px;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 1px;
+  }
+
+  /* ===== Pages ===== */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .chart-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .chart-title {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+  }
+
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 140px;
+    padding-bottom: 26px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .bar {
+    width: 100%;
+    max-width: 30px;
+    border-radius: 4px 4px 0 0;
+    background: linear-gradient(to top, var(--accent), var(--accent-light));
+    transition: height 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    min-height: 2px;
+  }
+
+  .bar-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    position: absolute;
+    bottom: 4px;
+  }
+
+  .bar-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-secondary);
+  }
+
+  .donut-wrapper { display: flex; align-items: center; gap: 24px; }
+  .donut-svg { width: 110px; height: 110px; flex-shrink: 0; }
+
+  .donut-legend {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .legend-name { color: var(--text-secondary); flex: 1; }
+  .legend-val { font-family: 'DM Mono', monospace; color: var(--text-primary); font-size: 12px; }
+
+  /* ===== Settings ===== */
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .setting-row:last-child { border-bottom: none; }
+
+  .setting-label {
+    font-size: 14px;
+    color: var(--text-primary);
+  }
+
+  .setting-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .setting-btn {
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 16px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-family: 'Noto Sans SC', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .setting-btn:active { background: var(--surface-2); }
+
+  .setting-btn.danger {
+    background: rgba(196,92,92,0.1);
+    border-color: rgba(196,92,92,0.2);
+    color: var(--danger);
+  }
+
+  /* ===== Animations ===== */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 2px; }
+
+  @media (max-width: 380px) {
+    .category-grid { gap: 6px; }
+    .category-card { padding: 12px 4px; }
+    .overview-amount { font-size: 36px; }
+    .stat-value { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Offline Indicator -->
+<div class="offline-bar" id="offlineBar">OFFLINE MODE</div>
+
+<!-- Install Banner -->
+<div class="install-banner" id="installBanner">
+  <div class="install-banner-icon">📲</div>
+  <div class="install-banner-text">
+    <strong>安装「言记」到桌面</strong>
+    <small>像原生 App 一样使用，支持离线</small>
+  </div>
+  <button class="install-btn" id="installBtn">安装</button>
+  <button class="install-close" id="installClose">✕</button>
+</div>
+
+<div class="app-container">
+  <!-- Header -->
+  <header class="header">
+    <div class="brand">
+      <div class="logo-mark">
+        <svg viewBox="0 0 44 44" fill="none">
+          <rect x="2" y="2" width="40" height="40" rx="12" fill="none" stroke="var(--accent)" stroke-width="1.2" opacity="0.5"/>
+          <path d="M14 14L22 12L30 14V28C30 30 28 32 26 32H18C16 32 14 30 14 28Z" fill="none" stroke="var(--accent)" stroke-width="1.4" stroke-linejoin="round"/>
+          <line x1="18" y1="20" x2="26" y2="20" stroke="var(--accent)" stroke-width="1.2" stroke-linecap="round"/>
+          <line x1="18" y1="24" x2="24" y2="24" stroke="var(--accent)" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+          <circle cx="28" cy="12" r="5" fill="var(--accent)" opacity="0.9"/>
+          <path d="M26.5 12L28 13.5L30 10.5" stroke="var(--bg)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>言记</h1>
+        <span>SPEAK & TRACK</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-date" id="headerDate"></div>
+      <div class="online-dot" id="onlineDot"></div>
+    </div>
+  </header>
+
+  <!-- ===== HOME PAGE ===== -->
+  <div class="page active" id="pageHome">
+    <div class="overview-card">
+      <div class="overview-label">本月支出</div>
+      <div class="overview-amount">
+        <span class="currency">¥</span><span id="totalAmount">0.00</span>
+      </div>
+      <div class="overview-sub" id="monthLabel"></div>
+      <div class="category-overview" id="categoryBar"></div>
+      <div class="overview-stats">
+        <div class="stat-item">
+          <div class="stat-label">笔数</div>
+          <div class="stat-value" id="totalCount">0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">日均</div>
+          <div class="stat-value" id="dailyAvg">¥0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">最大</div>
+          <div class="stat-value" id="maxSingle">¥0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-section">
+      <div class="input-wrapper">
+        <input type="text" id="expenseInput" placeholder="说说你今天花了什么钱…" autocomplete="off" enterkeyhint="done" />
+        <button class="submit-btn" id="submitBtn" aria-label="记录">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+      <div class="input-hints">
+        <span class="hint-chip" data-text="早餐花了15元">早餐15元</span>
+        <span class="hint-chip" data-text="打车去公司花了28元">打车28元</span>
+        <span class="hint-chip" data-text="买了杯瑞幸咖啡32元">咖啡32元</span>
+        <span class="hint-chip" data-text="充话费100元">话费100元</span>
+        <span class="hint-chip" data-text="买了一本书花了45元">买书45元</span>
+      </div>
+      <div class="parse-preview" id="parsePreview">
+        <div class="parse-row" style="margin-bottom:8px">
+          <span class="parse-tag">项目</span>
+          <span class="parse-value" id="parseItem">—</span>
+        </div>
+        <div class="parse-row" style="margin-bottom:8px">
+          <span class="parse-tag">金额</span>
+          <span class="parse-amount" id="parseAmount">—</span>
+        </div>
+        <div class="parse-row">
+          <span class="parse-tag">分类</span>
+          <span class="parse-category" id="parseCategory">—</span>
+        </div>
+        <div class="parse-actions">
+          <button class="parse-btn cancel" id="cancelParse">取消</button>
+          <button class="parse-btn confirm" id="confirmParse">确认记录</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <h2>分类概览</h2>
+    </div>
+    <div class="category-grid" id="categoryGrid"></div>
+
+    <div class="section-title">
+      <h2>最近记录</h2>
+      <span class="view-all" id="clearAll">清除全部</span>
+    </div>
+    <div class="records-list" id="recordsList"></div>
+  </div>
+
+  <!-- ===== STATS PAGE ===== -->
+  <div class="page" id="pageStats">
+    <div class="section-title" style="animation:none;opacity:1;">
+      <h2>支出统计</h2>
+    </div>
+    <div class="chart-container">
+      <div class="chart-title">近 7 日支出</div>
+      <div class="bar-chart" id="barChart"></div>
+    </div>
+    <div class="chart-container">
+      <div class="chart-title">本月分类占比</div>
+      <div class="donut-wrapper">
+        <svg class="donut-svg" viewBox="0 0 120 120" id="donutChart"></svg>
+        <div class="donut-legend" id="donutLegend"></div>
+      </div>
+    </div>
+    <div class="chart-container">
+      <div class="chart-title">每日明细</div>
+      <div id="dailyBreakdown" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- ===== SETTINGS PAGE ===== -->
+  <div class="page" id="pageSettings">
+    <div class="section-title" style="animation:none;opacity:1;">
+      <h2>设置</h2>
+    </div>
+    <div class="chart-container">
+      <div class="chart-title">数据管理</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">导出数据</div>
+          <div class="setting-desc">导出为 JSON 文件</div>
+        </div>
+        <button class="setting-btn" id="exportData">导出</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">清除所有数据</div>
+          <div class="setting-desc">此操作不可撤销</div>
+        </div>
+        <button class="setting-btn danger" id="clearAllData">清除</button>
+      </div>
+    </div>
+    <div class="chart-container">
+      <div class="chart-title">关于</div>
+      <p style="font-size:13px;color:var(--text-secondary);line-height:2;">
+        <strong style="color:var(--text-primary);">言记</strong> — 一款用自然语言记账的极简应用。<br>
+        输入一句话，自动识别金额、项目和分类。<br>
+        数据安全存储在本地浏览器中，无需登录。
+      </p>
+      <p style="font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace;margin-top:12px;letter-spacing:0.5px;">
+        VERSION 1.0.0 · PWA · OFFLINE READY
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-page="pageHome">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+      <polyline points="9 22 9 12 15 12 15 22"/>
+    </svg>
+    <span>首页</span>
+  </button>
+  <button class="nav-item" data-page="pageStats">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="18" y1="20" x2="18" y2="10"/>
+      <line x1="12" y1="20" x2="12" y2="4"/>
+      <line x1="6" y1="20" x2="6" y2="14"/>
+    </svg>
+    <span>统计</span>
+  </button>
+  <button class="nav-item" data-page="pageSettings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+    <span>设置</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===========================
+//  PWA: Dynamic Manifest & Service Worker
+// ===========================
+(function initPWA() {
+  // Generate icons on canvas
+  function generateIcon(size) {
+    const c = document.createElement('canvas');
+    c.width = size; c.height = size;
+    const ctx = c.getContext('2d');
+    const r = size * 0.22;
+
+    // Background
+    ctx.fillStyle = '#0a0a0c';
+    ctx.beginPath();
+    ctx.moveTo(r, 0);
+    ctx.lineTo(size - r, 0);
+    ctx.quadraticCurveTo(size, 0, size, r);
+    ctx.lineTo(size, size - r);
+    ctx.quadraticCurveTo(size, size, size - r, size);
+    ctx.lineTo(r, size);
+    ctx.quadraticCurveTo(0, size, 0, size - r);
+    ctx.lineTo(0, r);
+    ctx.quadraticCurveTo(0, 0, r, 0);
+    ctx.fill();
+
+    // Border
+    ctx.strokeStyle = 'rgba(201,168,76,0.4)';
+    ctx.lineWidth = size * 0.02;
+    ctx.stroke();
+
+    // Book shape
+    const cx = size / 2, cy = size * 0.46;
+    const bw = size * 0.36, bh = size * 0.38;
+    ctx.strokeStyle = '#c9a84c';
+    ctx.lineWidth = size * 0.028;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - bw/2, cy - bh/2 + size*0.04);
+    ctx.lineTo(cx, cy - bh/2);
+    ctx.lineTo(cx + bw/2, cy - bh/2 + size*0.04);
+    ctx.lineTo(cx + bw/2, cy + bh/2);
+    ctx.lineTo(cx - bw/2, cy + bh/2);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Lines on book
+    ctx.lineWidth = size * 0.022;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - bw*0.3, cy - bh*0.05);
+    ctx.lineTo(cx + bw*0.3, cy - bh*0.05);
+    ctx.stroke();
+
+    ctx.globalAlpha = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - bw*0.3, cy + bh*0.12);
+    ctx.lineTo(cx + bw*0.15, cy + bh*0.12);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Checkmark badge
+    const bx = cx + bw*0.38, by = cy - bh*0.38;
+    const br = size * 0.1;
+    ctx.fillStyle = '#c9a84c';
+    ctx.beginPath();
+    ctx.arc(bx, by, br, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#0a0a0c';
+    ctx.lineWidth = size * 0.028;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(bx - br*0.35, by);
+    ctx.lineTo(bx - br*0.05, by + br*0.3);
+    ctx.lineTo(bx + br*0.4, by - br*0.3);
+    ctx.stroke();
+
+    return c.toDataURL('image/png');
+  }
+
+  // Dynamic manifest
+  const manifest = {
+    name: '言记 — 语言记账',
+    short_name: '言记',
+    description: '用自然语言记账的极简应用',
+    start_url: location.href.split('?')[0],
+    display: 'standalone',
+    background_color: '#0a0a0c',
+    theme_color: '#0a0a0c',
+    orientation: 'portrait',
+    icons: [
+      { src: generateIcon(192), sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+      { src: generateIcon(512), sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+    ]
+  };
+
+  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+  const manifestURL = URL.createObjectURL(blob);
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = manifestURL;
+  document.head.appendChild(link);
+
+  // Service Worker (inline via blob)
+  const swCode = `
+    const CACHE = 'yanji-v1';
+    const PRECACHE = [self.location.href.replace(/sw\\.js.*/, '')];
+
+    self.addEventListener('install', e => {
+      e.waitUntil(
+        caches.open(CACHE)
+          .then(c => c.addAll(PRECACHE))
+          .then(() => self.skipWaiting())
+      );
+    });
+
+    self.addEventListener('activate', e => {
+      e.waitUntil(
+        caches.keys().then(keys =>
+          Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+        ).then(() => self.clients.claim())
+      );
+    });
+
+    self.addEventListener('fetch', e => {
+      if (e.request.method !== 'GET') return;
+      e.respondWith(
+        caches.match(e.request).then(cached => {
+          const fetched = fetch(e.request).then(resp => {
+            if (resp && resp.status === 200) {
+              const clone = resp.clone();
+              caches.open(CACHE).then(c => c.put(e.request, clone));
+            }
+            return resp;
+          }).catch(() => cached);
+          return cached || fetched;
+        })
+      );
+    });
+  `;
+
+  if ('serviceWorker' in navigator) {
+    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+    const swURL = URL.createObjectURL(swBlob);
+    navigator.serviceWorker.register(swURL, { scope: '/' }).catch(() => {
+      // Blob SW may not work in all browsers — graceful fail
+      console.log('SW registration via blob not supported. Place service-worker.js on server for full PWA.');
+    });
+  }
+
+  // Install prompt
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    setTimeout(() => document.getElementById('installBanner').classList.add('show'), 2000);
+  });
+
+  document.getElementById('installBtn').addEventListener('click', async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') showToast('已安装到桌面');
+      deferredPrompt = null;
+    }
+    document.getElementById('installBanner').classList.remove('show');
+  });
+
+  document.getElementById('installClose').addEventListener('click', () => {
+    document.getElementById('installBanner').classList.remove('show');
+  });
+
+  // Online/Offline
+  function updateOnlineStatus() {
+    document.getElementById('offlineBar').classList.toggle('show', !navigator.onLine);
+    document.getElementById('onlineDot').style.background = navigator.onLine ? 'var(--success)' : 'var(--text-muted)';
+    document.getElementById('onlineDot').style.boxShadow = navigator.onLine ? '0 0 8px rgba(92,196,122,0.4)' : 'none';
+  }
+  window.addEventListener('online', updateOnlineStatus);
+  window.addEventListener('offline', updateOnlineStatus);
+  updateOnlineStatus();
+})();
+
+
+// ===========================
+//  App Logic
+// ===========================
+const STORAGE_KEY = 'yanji_records';
+
+const CATEGORIES = {
+  food:         { name: '餐饮美食', icon: '🍜', color: 'var(--cat-food)',         keywords: ['吃','饭','餐','早','午','晚','外卖','火锅','烧烤','奶茶','咖啡','可乐','饮料','零食','水果','面包','蛋糕','小吃','快餐','便当','寿司','拉面','麻辣烫','汉堡','披萨','牛排','茶','果汁','牛奶','啤酒','酒','水','冰淇淋','糖果','饼干','薯片','坚果','粥','粉','面','包子','饺子','馄饨','煎饼','油条','豆浆','鸡蛋','三明治','沙拉','盒饭','美团','饿了么','瑞幸','星巴克','麦当劳','肯德基'] },
+  transport:    { name: '交通出行', icon: '🚕', color: 'var(--cat-transport)',     keywords: ['打车','出租','地铁','公交','高铁','火车','飞机','机票','加油','停车','过路费','滴滴','单车','骑车','油费','车费','火车票','船票','顺风车','高速','ETC','充电桩','的士','摩托'] },
+  shopping:     { name: '购物消费', icon: '🛍️', color: 'var(--cat-shopping)',      keywords: ['买','购','衣服','鞋','包','化妆品','护肤','口红','香水','数码','手机','电脑','耳机','充电器','家电','家具','日用品','纸巾','洗衣液','淘宝','京东','拼多多','超市','商场','眼镜','帽子','围巾','手表','首饰','项链','戒指','键盘','鼠标'] },
+  entertainment:{ name: '休闲娱乐', icon: '🎮', color: 'var(--cat-entertainment)', keywords: ['电影','游戏','KTV','唱歌','旅游','门票','景点','酒店','住宿','温泉','spa','健身','运动','球','瑜伽','剧本杀','密室','展览','演出','音乐会','会员','VIP','充值','爱奇艺','腾讯视频','bilibili','网易云','qq音乐','按摩','足疗'] },
+  living:       { name: '生活缴费', icon: '🏠', color: 'var(--cat-living)',        keywords: ['房租','水费','电费','燃气','物业','话费','网费','宽带','维修','装修','搬家','快递','洗衣','保洁','流量','月租','房贷','还款','水','电'] },
+  health:       { name: '医疗健康', icon: '💊', color: 'var(--cat-health)',        keywords: ['医','药','看病','挂号','体检','保健','维生素','口罩','牙','眼科','皮肤','感冒','发烧','打针','输液','手术','保险','社保','中药','西药'] },
+  education:    { name: '学习教育', icon: '📚', color: 'var(--cat-education)',     keywords: ['书','课','学','培训','考试','报名','文具','笔','本','纸','学费','教材','网课','辅导','家教','考研','雅思','托福','证书','资料'] },
+  other:        { name: '其他支出', icon: '📌', color: 'var(--cat-other)',         keywords: [] }
+};
+
+let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+let pendingParse = null;
+
+// --- NLP Parser ---
+function parseExpense(text) {
+  text = text.trim();
+  if (!text) return null;
+
+  let amount = null;
+  const patterns = [
+    /(\d+\.?\d*)\s*[元块钱圆毛角]/,
+    /[花了用掉付了支付了消费]*\s*(\d+\.?\d*)/,
+    /(\d+\.?\d*)/
+  ];
+  for (const p of patterns) {
+    const m = text.match(p);
+    if (m) { amount = parseFloat(m[1]); break; }
+  }
+
+  if (!amount) {
+    const cn = {'一':1,'二':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10,'百':100,'千':1000,'万':10000};
+    const m = text.match(/[一二两三四五六七八九十百千万]+元?/);
+    if (m) {
+      let s = m[0].replace('元',''), r = 0, cur = 0;
+      for (let c of s) {
+        if (cn[c] >= 10) { if (!cur) cur = 1; r += cur * cn[c]; cur = 0; }
+        else cur = cn[c] || 0;
+      }
+      r += cur;
+      if (r > 0) amount = r;
+    }
+  }
+
+  if (!amount || amount <= 0) return null;
+
+  let category = 'other', maxScore = 0;
+  for (const [k, cat] of Object.entries(CATEGORIES)) {
+    let score = 0;
+    for (const kw of cat.keywords) { if (text.includes(kw)) score += kw.length; }
+    if (score > maxScore) { maxScore = score; category = k; }
+  }
+
+  let item = text
+    .replace(/今天|昨天|前天|刚才|刚刚|上午|下午|晚上|早上|中午/g, '')
+    .replace(/(\d+\.?\d*)\s*[元块钱圆毛角]/g, '')
+    .replace(/花了|花掉|用了|支付了|付了|消费了|支出/g, '')
+    .replace(/买了|购买了|订了|充了|交了/g, m => m.replace(/了$/, ''))
+    .replace(/\s+/g, '').trim();
+
+  if (!item) item = CATEGORIES[category].name;
+
+  let date = new Date().toISOString().slice(0, 10);
+  if (text.includes('昨天')) { const d = new Date(); d.setDate(d.getDate()-1); date = d.toISOString().slice(0,10); }
+  else if (text.includes('前天')) { const d = new Date(); d.setDate(d.getDate()-2); date = d.toISOString().slice(0,10); }
+
+  return { item, amount, category, date, raw: text };
+}
+
+// --- Storage ---
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
+function addRecord(r) { records.unshift({ id: Date.now() + Math.random().toString(36).slice(2,6), ...r, timestamp: new Date().toISOString() }); save(); }
+function deleteRecord(id) { records = records.filter(r => r.id !== id); save(); }
+
+// --- Helpers ---
+function fmt(n) { return n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+function getMonthRecords() {
+  const now = new Date();
+  const ym = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
+  return records.filter(r => r.date.startsWith(ym));
+}
+
+// --- Render: Overview ---
+function updateOverview() {
+  const mr = getMonthRecords();
+  const total = mr.reduce((s,r) => s + r.amount, 0);
+  const now = new Date();
+  const dom = now.getDate();
+  const max = mr.length ? Math.max(...mr.map(r => r.amount)) : 0;
+
+  document.getElementById('totalAmount').textContent = fmt(total);
+  document.getElementById('totalCount').textContent = mr.length;
+  document.getElementById('dailyAvg').textContent = '¥' + fmt(dom > 0 ? total/dom : 0);
+  document.getElementById('maxSingle').textContent = '¥' + fmt(max);
+  document.getElementById('monthLabel').textContent = `${now.getFullYear()}年${now.getMonth()+1}月 · 第${dom}天`;
+
+  const ct = {};
+  mr.forEach(r => ct[r.category] = (ct[r.category]||0) + r.amount);
+  document.getElementById('categoryBar').innerHTML = Object.entries(ct)
+    .sort((a,b) => b[1]-a[1])
+    .map(([c,v]) => `<div class="category-bar" style="width:${total?(v/total*100):0}%;background:${CATEGORIES[c]?.color||'var(--cat-other)'}"></div>`)
+    .join('');
+}
+
+// --- Render: Category Grid ---
+function updateCategoryGrid() {
+  const mr = getMonthRecords();
+  const ct = {};
+  mr.forEach(r => ct[r.category] = (ct[r.category]||0) + r.amount);
+  document.getElementById('categoryGrid').innerHTML = Object.entries(CATEGORIES).map(([k,c]) => {
+    const t = ct[k] || 0;
+    return `<div class="category-card"><div class="category-icon" style="background:${c.color}20">${c.icon}</div><div class="category-name">${c.name}</div><div class="category-amount">${t>0?'¥'+fmt(t):'—'}</div></div>`;
+  }).join('');
+}
+
+// --- Render: Records ---
+function updateRecordsList() {
+  const list = document.getElementById('recordsList');
+  const recent = records.slice(0, 30);
+  if (!recent.length) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">还没有记录<br>输入一句话开始记账吧</div></div>';
+    return;
+  }
+
+  const today = new Date().toISOString().slice(0,10);
+  const yd = new Date(); yd.setDate(yd.getDate()-1);
+  const yesterday = yd.toISOString().slice(0,10);
+  const dl = { [today]:'今天', [yesterday]:'昨天' };
+
+  const groups = {};
+  recent.forEach(r => { (groups[r.date] = groups[r.date]||[]).push(r); });
+
+  let html = '', idx = 0;
+  for (const [date, items] of Object.entries(groups)) {
+    const dt = items.reduce((s,r) => s+r.amount, 0);
+    html += `<div class="date-group"><div class="date-header">${dl[date]||date} · ¥${fmt(dt)}</div>`;
+    items.forEach(r => {
+      const c = CATEGORIES[r.category] || CATEGORIES.other;
+      html += `<div class="record-item" style="animation-delay:${idx*0.04}s">
+        <div class="record-cat-icon" style="background:${c.color}15">${c.icon}</div>
+        <div class="record-info"><div class="record-item-name">${esc(r.item)}</div><div class="record-meta">${c.name} · ${r.date}</div></div>
+        <div class="record-amount"><span class="minus">-</span>¥${fmt(r.amount)}</div>
+        <button class="record-delete" onclick="handleDelete('${r.id}')">✕</button>
+      </div>`;
+      idx++;
+    });
+    html += '</div>';
+  }
+  list.innerHTML = html;
+}
+
+// --- Render: Stats ---
+function updateStats() {
+  const dn = ['日','一','二','三','四','五','六'];
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const ds = d.toISOString().slice(0,10);
+    days.push({ date: ds, label: dn[d.getDay()], total: records.filter(r => r.date===ds).reduce((s,r) => s+r.amount, 0) });
+  }
+  const mx = Math.max(...days.map(d=>d.total), 1);
+  document.getElementById('barChart').innerHTML = days.map(d => `
+    <div class="bar-col">
+      <div class="bar-value">${d.total>0?'¥'+Math.round(d.total):''}</div>
+      <div class="bar" style="height:${(d.total/mx)*100}%;opacity:${d.total>0?1:0.15}"></div>
+      <div class="bar-label">${d.label}</div>
+    </div>`).join('');
+
+  const mr = getMonthRecords();
+  const ct = {};
+  mr.forEach(r => ct[r.category] = (ct[r.category]||0) + r.amount);
+  const total = Object.values(ct).reduce((s,v) => s+v, 0) || 1;
+  const sorted = Object.entries(ct).sort((a,b) => b[1]-a[1]);
+  const cm = { food:'#e8a44c', transport:'#4ca4e8', shopping:'#c45ce8', entertainment:'#e85c8c', living:'#5ce8a4', health:'#5cc4c4', education:'#8c5ce8', other:'#888888' };
+
+  let cum = 0, paths = '';
+  sorted.forEach(([c,v]) => {
+    const pct = v/total, sa = cum*360-90, ea = (cum+pct)*360-90, la = pct>0.5?1:0;
+    const x1=60+45*Math.cos(Math.PI*sa/180), y1=60+45*Math.sin(Math.PI*sa/180);
+    const x2=60+45*Math.cos(Math.PI*ea/180), y2=60+45*Math.sin(Math.PI*ea/180);
+    if (pct > 0.005) paths += `<path d="M60,60 L${x1},${y1} A45,45 0 ${la},1 ${x2},${y2} Z" fill="${cm[c]||'#888'}" opacity="0.85"/>`;
+    cum += pct;
+  });
+  if (!sorted.length) paths = '<circle cx="60" cy="60" r="45" fill="var(--surface-3)"/>';
+  paths += '<circle cx="60" cy="60" r="24" fill="var(--surface)"/>';
+  document.getElementById('donutChart').innerHTML = paths;
+
+  document.getElementById('donutLegend').innerHTML = sorted.map(([c,v]) =>
+    `<div class="legend-item"><div class="legend-dot" style="background:${cm[c]||'#888'}"></div><span class="legend-name">${CATEGORIES[c]?.name||'其他'}</span><span class="legend-val">¥${Math.round(v)}</span></div>`
+  ).join('') || '<div style="color:var(--text-muted);font-size:13px;">暂无数据</div>';
+
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+  const dim = new Date(y, m+1, 0).getDate();
+  let dh = '';
+  for (let d = 1; d <= dim; d++) {
+    const ds = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dt = records.filter(r => r.date===ds).reduce((s,r) => s+r.amount, 0);
+    if (dt > 0) dh += `<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);"><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text-muted);">${m+1}月${d}日</span><span style="font-family:'DM Mono',monospace;font-size:13px;">¥${fmt(dt)}</span></div>`;
+  }
+  document.getElementById('dailyBreakdown').innerHTML = dh || '<div style="color:var(--text-muted);font-size:13px;padding:20px 0;">本月暂无记录</div>';
+}
+
+// --- UI ---
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function handleInput() {
+  const input = document.getElementById('expenseInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const parsed = parseExpense(text);
+  if (!parsed) { showToast('无法识别金额，请重试'); return; }
+  pendingParse = parsed;
+  const cat = CATEGORIES[parsed.category] || CATEGORIES.other;
+  document.getElementById('parseItem').textContent = parsed.item;
+  document.getElementById('parseAmount').textContent = '¥' + fmt(parsed.amount);
+  const ce = document.getElementById('parseCategory');
+  ce.textContent = cat.icon + ' ' + cat.name;
+  ce.style.background = cat.color + '20';
+  ce.style.color = cat.color;
+  document.getElementById('parsePreview').classList.add('show');
+}
+
+function confirmRecord() {
+  if (!pendingParse) return;
+  addRecord(pendingParse);
+  showToast(`已记录：${pendingParse.item} ¥${fmt(pendingParse.amount)}`);
+  pendingParse = null;
+  document.getElementById('parsePreview').classList.remove('show');
+  document.getElementById('expenseInput').value = '';
+  refreshAll();
+}
+
+function handleDelete(id) { deleteRecord(id); refreshAll(); showToast('已删除'); }
+function refreshAll() { updateOverview(); updateCategoryGrid(); updateRecordsList(); updateStats(); }
+
+// --- Init ---
+function init() {
+  const now = new Date();
+  const dn = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+  document.getElementById('headerDate').innerHTML = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')}<br>${dn[now.getDay()]}`;
+
+  document.getElementById('submitBtn').addEventListener('click', handleInput);
+  document.getElementById('expenseInput').addEventListener('keydown', e => { if (e.key === 'Enter') handleInput(); });
+  document.getElementById('confirmParse').addEventListener('click', confirmRecord);
+  document.getElementById('cancelParse').addEventListener('click', () => { pendingParse = null; document.getElementById('parsePreview').classList.remove('show'); });
+
+  document.querySelectorAll('.hint-chip').forEach(c => {
+    c.addEventListener('click', () => {
+      const inp = document.getElementById('expenseInput');
+      inp.value = c.dataset.text;
+      inp.focus();
+    });
+  });
+
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      n.classList.add('active');
+      document.getElementById(n.dataset.page).classList.add('active');
+      if (n.dataset.page === 'pageStats') updateStats();
+    });
+  });
+
+  document.getElementById('clearAll').addEventListener('click', () => {
+    if (confirm('确定清除所有记录？')) { records = []; save(); refreshAll(); showToast('已清除全部记录'); }
+  });
+
+  document.getElementById('exportData').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `yanji_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    showToast('数据已导出');
+  });
+
+  document.getElementById('clearAllData').addEventListener('click', () => {
+    if (confirm('确定清除所有数据？此操作不可撤销。')) { records = []; save(); refreshAll(); showToast('已清除所有数据'); }
+  });
+
+  refreshAll();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
